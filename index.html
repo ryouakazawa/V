@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Envelope Letter Game</title>
+
+<style>
+
+@font-face{
+    font-family:"Lefty";
+    src:url("Lefty.ttf");
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    width:100%;
+    height:100vh;
+
+    overflow:hidden;
+
+    background:black;
+
+    font-family:"Cerilleta", cursive;
+}
+
+/* HEARTS */
+
+.heart{
+    position:fixed;
+
+    top:-20px;
+
+    color:yellow;
+
+    font-size:22px;
+
+    animation:fall linear forwards;
+
+    z-index:1;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(110vh);
+    }
+}
+
+/* GAME */
+
+.game{
+    position:relative;
+
+    z-index:5;
+
+    width:100%;
+    height:100vh;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+
+    gap:25px;
+}
+
+.title{
+    color:white;
+
+    font-size:45px;
+
+    text-align:center;
+}
+
+.score{
+    color:white;
+
+    font-size:35px;
+}
+
+/* TARGET */
+
+.target{
+    width:260px;
+    height:260px;
+
+    border-radius:50%;
+
+    background:
+    repeating-radial-gradient(
+        circle,
+        red 0 25px,
+        white 25px 50px
+    );
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    cursor:pointer;
+
+    animation:
+    moveTarget 2s infinite alternate ease-in-out;
+
+    box-shadow:0 0 30px white;
+}
+
+.center{
+    width:50px;
+    height:50px;
+
+    border-radius:50%;
+
+    background:gold;
+}
+
+@keyframes moveTarget{
+    from{
+        transform:translateX(-90px);
+    }
+
+    to{
+        transform:translateX(90px);
+    }
+}
+
+/* ENVELOPE */
+
+.envelope-container{
+    display:none;
+
+    position:fixed;
+
+    inset:0;
+
+    justify-content:center;
+    align-items:center;
+
+    z-index:10;
+}
+
+.envelope{
+    position:relative;
+
+    width:340px;
+    height:220px;
+
+    background:#d8b384;
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+    animation:pop 0.8s ease;
+
+    z-index:10;
+}
+
+.envelope::before{
+    content:"";
+
+    position:absolute;
+
+    top:0;
+    left:0;
+
+    border-left:170px solid transparent;
+    border-right:170px solid transparent;
+    border-bottom:110px solid #c99a63;
+
+    transform-origin:top;
+
+    transition:1s;
+}
+
+.envelope.open::before{
+    transform:rotateX(180deg);
+}
+
+/* LETTER */
+
+.letter{
+    position:fixed;
+
+    left:50%;
+    top:50%;
+
+    width:700px;
+    max-width:90%;
+
+    height:500px;
+    max-height:80vh;
+
+    background:#fff3d6;
+
+    color:#3b2414;
+
+    padding:35px;
+
+    border-radius:18px;
+
+    font-size:28px;
+    line-height:1.5;
+
+    overflow-y:auto;
+
+    z-index:100;
+
+    opacity:0;
+
+    transform:
+    translate(-50%, 100%)
+    scale(0.4);
+
+    transition:
+    transform 1.4s ease,
+    opacity 1.4s ease;
+
+    box-shadow:
+    0 0 45px rgba(255,255,255,0.15);
+}
+
+.envelope.open .letter{
+    opacity:1;
+
+    transform:
+    translate(-50%, -50%)
+    scale(1);
+}
+
+@keyframes pop{
+    from{
+        transform:scale(0);
+    }
+
+    to{
+        transform:scale(1);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- GAME -->
+
+<div class="game" id="game">
+
+    <div class="title">
+        Hit the target 10 times
+    </div>
+
+    <div class="target" onclick="hitTarget()">
+        <div class="center"></div>
+    </div>
+
+    <div class="score">
+        Score:
+        <span id="score">0</span>/10
+    </div>
+
+</div>
+
+<!-- ENVELOPE -->
+
+<div class="envelope-container" id="envelopeContainer">
+
+    <div class="envelope" id="envelope" onclick="openEnvelope()">
+
+        <div class="letter">
+            <p id="letterText"></p>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* YOUTUBE LINK */
+
+const youtubeLink =
+"https://www.youtube.com/watch?v=pKFd12id5oQ";
+
+/* LETTER */
+
+const letterMessage = `To my dearest Czin,
+
+I understand that I’ve made a lot of mistakes, and I can only be thankful for the patience, understanding, and chances you continue to give me. Please know that I truly appreciate every single time you chose to stay, listen, and understand me.
+
+I also understand that you’re not yet ready to give me your sweet yes, and I respect that completely. But no matter the situation, I promise to keep loving you, understanding you, and choosing you the best way I can.
+
+I have no doubt that we’ll be able to work things out eventually because of the foundation we’ve built together so far. What we have means so much to me, and I believe in us.
+
+I love you, and I miss you every day, Czin.
+
+Your millenial lover - Mac`;
+
+/* HEARTS */
+
+function createHeart(){
+
+    const heart =
+    document.createElement("div");
+
+    heart.classList.add("heart");
+
+    heart.innerHTML = "💛";
+
+    heart.style.left =
+    Math.random() * 100 + "vw";
+
+    heart.style.animationDuration =
+    (Math.random() * 3 + 3) + "s";
+
+    heart.style.fontSize =
+    (Math.random() * 20 + 15) + "px";
+
+    document.body.appendChild(heart);
+
+    setTimeout(() => {
+        heart.remove();
+    }, 6000);
+}
+
+setInterval(createHeart, 220);
+
+/* TARGET GAME */
+
+let score = 0;
+
+function hitTarget(){
+
+    score++;
+
+    document.getElementById("score")
+    .innerText = score;
+
+    if(score >= 10){
+
+        document.getElementById("game")
+        .style.display = "none";
+
+        document.getElementById("envelopeContainer")
+        .style.display = "flex";
+    }
+}
+
+/* OPEN LETTER */
+
+let opened = false;
+
+function openEnvelope(){
+
+    if(opened) return;
+
+    opened = true;
+
+    document.getElementById("envelope")
+    .classList.add("open");
+
+    setTimeout(() => {
+        typeLetter();
+    }, 1200);
+}
+
+/* TYPEWRITER */
+
+let typed = false;
+
+function typeLetter(){
+
+    if(typed) return;
+
+    typed = true;
+
+    const letter =
+    document.getElementById("letterText");
+
+    let i = 0;
+
+    function typing(){
+
+        if(i < letterMessage.length){
+
+            if(letterMessage.charAt(i) === "\n"){
+                letter.innerHTML += "<br>";
+            }
+            else{
+                letter.innerHTML +=
+                letterMessage.charAt(i);
+            }
+
+            i++;
+
+            setTimeout(typing, 45);
+        }
+
+        else{
+
+            setTimeout(() => {
+
+                window.location.href =
+                youtubeLink;
+
+            }, 25000);
+        }
+    }
+
+    typing();
+}
+
+</script>
+
+</body>
+</html>
